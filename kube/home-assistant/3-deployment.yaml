@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: home-assistant-dpl
+  namespace: assistant
+  labels:
+    app: home-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: home-assistant
+  template:
+    metadata:
+      labels:
+        app: home-assistant
+    spec:
+      containers:
+        - name: home-assistant
+          image: "ghcr.io/home-assistant/home-assistant:stable"
+          securityContext:
+            privileged: true
+          resources:
+            requests:
+              memory: "700Mi"
+              cpu: "250m"
+            limits:
+              memory: "1.5Gi"
+              cpu: "500m"
+          ports:
+            - containerPort: 8123
+          volumeMounts:
+            - mountPath: /config
+              name: home-assistant-config-volume
+            - mountPath: /etc/localtime
+              name: home-assistant-time-volume
+              readOnly: true
+      # nodeSelector:
+      #   environment: microk8s
+      hostNetwork: true
+      volumes:
+        - name: home-assistant-config-volume
+          persistentVolumeClaim:
+            claimName: home-assistant-pvc
+        - name: home-assistant-time-volume
+          persistentVolumeClaim:
+            claimName: home-assistant-time-pvc
