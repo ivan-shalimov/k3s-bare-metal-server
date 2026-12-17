@@ -9,7 +9,7 @@ spec:
   resources:
     requests:
       storage: 512Mi
-  storageClassName: local-path
+  storageClassName: host-var-kube-data-sc
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -21,7 +21,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-path
+  storageClassName: host-var-kube-data-sc
   resources:
     requests:
       storage: 1Mi

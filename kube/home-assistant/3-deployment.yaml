@@ -15,11 +15,18 @@ spec:
       labels:
         app: home-assistant
     spec:
+      terminationGracePeriodSeconds: 60
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
       containers:
         - name: home-assistant
           image: "ghcr.io/home-assistant/home-assistant:stable"
           securityContext:
             privileged: true
+            capabilities:
+              add:
+                - NET_ADMIN
+                - NET_RAW
           resources:
             requests:
               memory: "700Mi"
@@ -30,6 +37,9 @@ spec:
           ports:
             - containerPort: 8123
           volumeMounts:
+            - name: dbus
+              mountPath: /run/dbus
+              readOnly: true
             - mountPath: /config
               name: home-assistant-config-volume
             - mountPath: /etc/localtime
@@ -37,8 +47,11 @@ spec:
               readOnly: true
       # nodeSelector:
       #   environment: microk8s
-      hostNetwork: true
       volumes:
+        - name: dbus
+          hostPath:
+            path: /run/dbus
+            type: Directory
         - name: home-assistant-config-volume
           persistentVolumeClaim:
             claimName: home-assistant-pvc

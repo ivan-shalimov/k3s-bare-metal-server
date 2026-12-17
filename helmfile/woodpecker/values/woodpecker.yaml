@@ -1,6 +1,6 @@
 server:
   env:
-    WOODPECKER_HOST: "http://192.168.0.200:33333"
+    WOODPECKER_HOST: "http://192.168.0.100:33333"
     WOODPECKER_ADMIN: 
       valueFrom:
         secretKeyRef:
