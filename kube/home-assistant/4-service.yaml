@@ -5,11 +5,9 @@ metadata:
   namespace: assistant
   labels:
     app: home-assistant
-  annotations:
-    metallb.io/allow-shared-ip: "shared-web"
 spec:
   ports:
-    - port: 8123
+    - port: 8100
       targetPort: 8123
       name: home-assistant-web
   selector:

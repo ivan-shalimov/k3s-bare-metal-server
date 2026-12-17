@@ -10,7 +10,7 @@ spec:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain
   hostPath:
-    path: /home-assistant-pv #set you own location
+    path: /var/lib/rancher/k3s/storage/home-assistant-pv #set you own location
   claimRef:
     name: home-assistant-pvc
     namespace: assistant

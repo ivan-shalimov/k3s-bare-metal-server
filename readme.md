@@ -75,7 +75,8 @@ on needed services
 microk8s enable dns &&
 microk8s enable registry && 
 microk8s enable hostpath-storage && 
-microk8s enable metallb:192.168.0.200-192.168.0.200
+microk8s enable metallb:192.168.0.100-192.168.0.100 &&
+microk8s enable metrics-server
 ~~~
 
 4. Ensure standard kubeconfig exists
