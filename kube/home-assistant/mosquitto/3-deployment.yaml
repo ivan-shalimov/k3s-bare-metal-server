@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  namespace: assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mosquitto
+  template:
+    metadata:
+      labels:
+        app: mosquitto
+    spec:
+      securityContext:
+        fsGroup: 1883
+      initContainers:
+      - name: hash-passwords
+        image: eclipse-mosquitto:2
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            cp /tmp/secret/password.txt /mosquitto-auth/password.txt
+            mosquitto_passwd -U /mosquitto-auth/password.txt
+            chown 1883:1883 /mosquitto-auth/password.txt
+            chmod 0700 /mosquitto-auth/password.txt
+        volumeMounts:
+        - name: secret-vol
+          mountPath: /tmp/secret
+        - name: auth-vol
+          mountPath: /mosquitto-auth
+      containers:
+      - name: mosquitto
+        image: eclipse-mosquitto:2
+        command: ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+        ports:
+        - containerPort: 1883
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        volumeMounts:
+        - name: config-vol
+          mountPath: /mosquitto/config
+        - name: auth-vol
+          mountPath: /mosquitto/auth
+        - name: data-vol
+          mountPath: /mosquitto/data
+      volumes:
+      - name: config-vol
+        configMap:
+          name: mosquitto-config
+          defaultMode: 0644
+      - name: secret-vol
+        secret:
+          secretName: mosquitto-secret
+      - name: auth-vol
+        emptyDir: {}
+      - name: data-vol
+        persistentVolumeClaim:
+          claimName: mosquitto-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+  namespace: assistant
+spec:
+  selector:
+    app: mosquitto
+  ports:
+    - protocol: TCP
+      port: 1883
+      targetPort: 1883

@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sako-inverter-mqtt
+  namespace: assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sako-inverter
+  template:
+    metadata:
+      labels:
+        app: sako-inverter
+    spec:
+      containers:
+      - name: mppsolar
+        image: jblance/mppsolar:latest
+        securityContext:
+          privileged: true
+        env:
+        - name: MQTT_CREDS
+          valueFrom:
+            secretKeyRef:
+              name: mosquitto-secret
+              key: password.txt
+        resources:
+          requests:
+            cpu: 20m
+            memory: 48Mi
+          limits:
+            cpu: 150m
+            memory: 128Mi
+        volumeMounts:
+        - name: inverter-dev
+          mountPath: /dev/hidraw-inverter
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            MQTT_CREDS=$(echo "$MQTT_CREDS" | tr -d '\n\r')
+            MQTT_USER="${MQTT_CREDS%%:*}"
+            MQTT_PASS="${MQTT_CREDS#*:}"
+            cat <<EOF > /tmp/mpp-solar.conf
+            [SETUP]
+            pause = 5
+            mqtt_broker = mosquitto
+            mqtt_port = 1883
+            mqtt_user = ${MQTT_USER}
+            mqtt_pass = ${MQTT_PASS}
+
+            [Sako_Inverter]
+            protocol = PI30MAX
+            type = mppsolar
+            port = /dev/hidraw-inverter
+            command = QPIGS
+            tag = sako
+            outputs = hass_mqtt
+
+            [Sako_Mode]
+            protocol = PI30MAX
+            type = mppsolar
+            port = /dev/hidraw-inverter
+            command = QMOD
+            tag = sako
+            outputs = hass_mqtt
+            EOF
+            mpp-solar -C /tmp/mpp-solar.conf --daemon
+
+      volumes:
+      - name: inverter-dev
+        hostPath:
+          path: /dev/hidraw-inverter
