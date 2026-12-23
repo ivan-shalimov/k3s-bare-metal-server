@@ -68,7 +68,7 @@ spec:
             mqtt_allowed_cmds = PCP00,PCP01,PCP02,PCP03,POP00,POP01,POP02
             EOF
 
-            mpp-solar -I -C /tmp/mpp-solar.conf --daemon
+            mpp-solar -C /tmp/mpp-solar.conf --daemon
 
       volumes:
       - name: inverter-dev
