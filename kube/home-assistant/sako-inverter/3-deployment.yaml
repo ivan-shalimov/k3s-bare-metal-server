@@ -13,9 +13,10 @@ spec:
       labels:
         app: sako-inverter
     spec:
+      hostname: sako-inverter
       containers:
       - name: mppsolar
-        image: jblance/mppsolar:latest
+        image: localhost:32000/mppsolar:16.56
         securityContext:
           privileged: true
         env:
@@ -38,8 +39,9 @@ spec:
         args:
           - |
             MQTT_CREDS=$(echo "$MQTT_CREDS" | tr -d '\n\r')
-            MQTT_USER="${MQTT_CREDS%%:*}"
-            MQTT_PASS="${MQTT_CREDS#*:}"
+            export MQTT_USER="${MQTT_CREDS%%:*}"
+            export MQTT_PASS="${MQTT_CREDS#*:}"
+
             cat <<EOF > /tmp/mpp-solar.conf
             [SETUP]
             pause = 5
@@ -54,17 +56,19 @@ spec:
             port = /dev/hidraw-inverter
             command = QPIGS
             tag = sako
-            outputs = hass_mqtt
+            outputs = hassd_mqtt
 
-            [Sako_Mode]
+            [Sako_Inverter_Settings]
             protocol = PI30MAX
             type = mppsolar
             port = /dev/hidraw-inverter
-            command = QMOD
-            tag = sako
-            outputs = hass_mqtt
+            command = QPIRI
+            tag = sako_settings
+            outputs = hassd_mqtt
+            mqtt_allowed_cmds = PCP00,PCP01,PCP02,PCP03,POP00,POP01,POP02
             EOF
-            mpp-solar -C /tmp/mpp-solar.conf --daemon
+
+            mpp-solar -I -C /tmp/mpp-solar.conf --daemon
 
       volumes:
       - name: inverter-dev

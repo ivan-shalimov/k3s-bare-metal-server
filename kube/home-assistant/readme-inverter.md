@@ -90,3 +90,54 @@ next deploy sako-inverter folder
 ~~~
 kubectl apply -f kube\home-assistant\sako-inverter
 ~~~
+
+Add commands into Home asistant configuration
+
+~~~
+
+mqtt:
+  select:
+    - name: "Sako Charger Source Priority"
+      unique_id: sako_charger_source_priority_select
+      command_topic: "sako-inverter/Sako_Inverter_Settings/cmd"
+      state_topic: "homeassistant/sensor/mpp_sako_settings_charger_source_priority/state"
+      options:
+        - "Solar first"
+        - "Solar + Utility"
+        - "Only solar charging permitted"
+      command_template: >
+        {% if value == 'Solar first' %}
+          PCP01
+        {% elif value == 'Solar + Utility' %}
+          PCP02
+        {% elif value == 'Only solar charging permitted' %}
+          PCP03
+        {% endif %}
+      device:
+        identifiers:
+          - "Sako_Inverter_Settings"
+        name: "Sako_Inverter_Settings"
+        model: "Sako_Inverter_Settings"
+        manufacturer: "MPP-Solar"
+
+    - name: "Sako Output Source Priority"
+      unique_id: sako_output_source_priority_select
+      command_topic: "sako-inverter/Sako_Inverter_Settings/cmd"
+      state_topic: "homeassistant/sensor/mpp_sako_settings_output_source_priority/state"
+      options:
+        - "Solar Utility Battery"
+        - "Solar Battery Utility"
+      command_template: >
+        {% if value == 'Solar Utility Battery' %}
+          POP01
+        {% elif value == 'Solar Battery Utility' %}
+          POP02
+        {% endif %}
+      device:
+        identifiers:
+          - "Sako_Inverter_Settings"
+        name: "Sako_Inverter_Settings"
+        model: "Sako_Inverter_Settings"
+        manufacturer: "MPP-Solar"
+
+~~~
