@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code-server
+  namespace: assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: code-server
+  template:
+    metadata:
+      labels:
+        app: code-server
+    spec:
+      containers:
+        - name: code-server
+          image: lscr.io/linuxserver/code-server:latest
+          env:
+            - name: PUID
+              value: "0"
+            - name: PGID
+              value: "0"
+            - name: PASSWORD
+              value: "YourStrongPasswordHere"
+            - name: DEFAULT_WORKSPACE
+              value: "/config"
+          ports:
+            - containerPort: 8443
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1.5Gi"
+          volumeMounts:
+            - name: ha-config
+              mountPath: /config
+      volumes:
+        - name: ha-config
+          persistentVolumeClaim:
+            claimName: home-assistant-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: code-server
+  namespace: assistant
+spec:
+  type: NodePort
+  selector:
+    app: code-server
+  ports:
+    - port: 8443
+      targetPort: 8443
+      nodePort: 30843
